@@ -39,6 +39,7 @@ async function verify(match, token, box) {
     const label = el("label", q, box, "field");
     const input = el("input", "", label);
     input.maxLength = 300;
+    input.required = true;
     return input;
   });
   button("Submit answers", box, async () => {
@@ -57,11 +58,26 @@ async function verify(match, token, box) {
 }
 
 async function render() {
+  const listEl = $("list");
+  if (!mine.length) {
+    listEl.replaceChildren();
+    el("p", "No reports yet. Submit one using the form above.", listEl, "empty-state");
+    return;
+  }
+  listEl.setAttribute("aria-busy", "true");
+  const results = await Promise.allSettled(mine.map(r => call(`/items/${r.id}`, {}, r.token)));
   const cards = [];
-  for (const r of mine) {
+  results.forEach((res, idx) => {
+    const r = mine[idx];
     const card = document.createElement("article");
+    if (res.status !== "fulfilled") {
+      el("h3", `${r.kind.toUpperCase()}: Report unavailable`, card);
+      el("p", res.reason?.message || "Could not load report.", card);
+      cards.push(card);
+      return;
+    }
+    const data = res.value;
     cards.push(card);
-    const data = await call(`/items/${r.id}`, {}, r.token);
     el("h3", `${r.kind.toUpperCase()}: ${data.title} (${data.status})`, card);
     data.notifications.forEach(n => el("p", n.message, card));
     for (const m of data.matches) {
@@ -82,14 +98,15 @@ async function render() {
       if (r.kind === "found" && m.status === "verified") {
         const code = el("input", "", box);
         code.placeholder = "Owner's 6-digit code";
+        code.setAttribute("aria-label", "Owner's 6-digit handover code");
+        code.inputMode = "numeric";
+        code.maxLength = 6;
         button("Confirm handover", box, () => post(`handover?code=${encodeURIComponent(code.value)}`));
       }
     }
-  }
-  $("list").replaceChildren(...cards);
-  if (!mine.length) {
-    el("p", "No reports yet. Submit one using the form above.", $("list"), "empty-state");
-  }
+  });
+  listEl.replaceChildren(...cards);
+  listEl.removeAttribute("aria-busy");
 }
 
 // Kind switcher pills synced with hidden <select name="kind">
@@ -97,7 +114,11 @@ const kindSelect = $("kind-select");
 const kindBtns = document.querySelectorAll(".kind-btn");
 const setKind = kind => {
   kindSelect.value = kind;
-  kindBtns.forEach(b => b.classList.toggle("active", b.dataset.kind === kind));
+  kindBtns.forEach(b => {
+    const active = b.dataset.kind === kind;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
 };
 kindBtns.forEach(btn => btn.addEventListener("click", () => setKind(btn.dataset.kind)));
 
@@ -263,7 +284,7 @@ if (window.L) {
 // ---------- Vibrant Cursor Background Effects ----------
 const canvas = $("cursor-canvas");
 const ring = $("cursor-ring");
-if (canvas) {
+if (canvas && !calm) {
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0, dpr = 1;
   const pointer = { x: -999, y: -999, tx: -999, ty: -999, active: false };
@@ -322,6 +343,10 @@ if (canvas) {
   });
 
   const draw = () => {
+    if (document.hidden) {
+      requestAnimationFrame(draw);
+      return;
+    }
     ctx.clearRect(0, 0, w, h);
 
     if (pointer.active) {
