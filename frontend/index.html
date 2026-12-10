@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate Retriever — Lost &amp; Found Detective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="cursor-canvas" aria-hidden="true"></canvas>
+<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+<div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar"></div></div>
+
+<nav class="topbar" aria-label="Primary">
+  <a href="#top" class="brand">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <span>Ultimate Retriever</span>
+  </a>
+  <div class="nav-links">
+    <a href="#how" class="nav-pill">How it works</a>
+    <a href="#report" class="nav-pill">Report</a>
+    <a href="#reports" class="nav-pill">My reports</a>
+  </div>
+  <span class="status-pill" id="status-pill">Connecting…</span>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="orb orb-pink"></div>
+    <div class="orb orb-lime"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="floating-tags" aria-hidden="true">
+    <div class="tag tag-amber" data-speed="0.35" data-rot="0.03">Return to owner</div>
+    <div class="tag tag-pink" data-speed="-0.2" data-rot="-0.025">AI Match Engine</div>
+    <div class="tag tag-lime" data-speed="0.22" data-rot="0.02">6-Digit Handover</div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="eyebrow">Campus Lost &amp; Found Detective</div>
+    <h1>Lost it?<br><span class="gradient-text">Let’s trace it.</span></h1>
+    <p class="hero-copy">Report what you lost or found. Our multi-agent detective matches descriptions, verifies true ownership, and coordinates a safe handover.</p>
+    <div class="hero-actions">
+      <a class="cta cta-primary" href="#report">
+        <span>Report an item</span>
+        <span class="cta-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="cta cta-ghost" href="#reports">Check my reports</a>
+    </div>
+  </div>
+
+  <a href="#how" class="scroll-cue" aria-label="Scroll to how it works">
+    <span>Scroll smoothly</span>
+    <span class="scroll-cue-dot" aria-hidden="true"></span>
+  </a>
+</header>
+
+<div class="marquee-band" aria-hidden="true">
+  <div class="marquee-track" id="marquee-track">
+    <span>LOST IT • TRACE IT • PROVE IT • RECOVER IT • AI DETECTIVE • ZERO GUESSWORK •&nbsp;</span>
+    <span>LOST IT • TRACE IT • PROVE IT • RECOVER IT • AI DETECTIVE • ZERO GUESSWORK •&nbsp;</span>
+  </div>
+</div>
+
+<main>
+  <section id="how" class="section-how">
+    <div class="section-head reveal">
+      <span class="section-kicker">01 — The Workflow</span>
+      <h2>Three steps from <span class="highlight-pink">missing</span> to <span class="highlight-lime">back in hand</span>.</h2>
+    </div>
+    <ol class="steps">
+      <li class="step-card step-pink reveal">
+        <div class="step-num">01</div>
+        <h3>Report</h3>
+        <p>Add a photo, a description, and drop a pin on the interactive campus map.</p>
+        <div class="step-chip">Intake Agent</div>
+      </li>
+      <li class="step-card step-cyan reveal">
+        <div class="step-num">02</div>
+        <h3>Prove</h3>
+        <p>Answer tailored verification questions only the real owner would know.</p>
+        <div class="step-chip">Verify Agent</div>
+      </li>
+      <li class="step-card step-amber reveal">
+        <div class="step-num">03</div>
+        <h3>Recover</h3>
+        <p>Meet the finder safely and confirm the return with your 6-digit code.</p>
+        <div class="step-chip">Handover</div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="report" class="section-report reveal">
+    <div class="section-head">
+      <span class="section-kicker">02 — File a Report</span>
+      <h2>Tell the detective <span class="highlight-cyan">what happened</span>.</h2>
+    </div>
+
+    <form id="form" class="glass-card">
+      <div class="kind-switcher" role="group" aria-label="Report type">
+        <button type="button" class="kind-btn active" data-kind="lost">I lost something</button>
+        <button type="button" class="kind-btn" data-kind="found">I found something</button>
+      </div>
+      <select name="kind" id="kind-select" aria-label="Report type" class="sr-only">
+        <option value="lost">I lost something</option>
+        <option value="found">I found something</option>
+      </select>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Item name</span>
+          <input name="title" placeholder="e.g. Matte black leather wallet" required minlength="2">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select name="category" aria-label="Category">
+            <option>wallet</option>
+            <option>electronics</option>
+            <option>id card</option>
+            <option>book</option>
+            <option>keys</option>
+            <option>bag</option>
+            <option>accessory</option>
+            <option>other</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Description</span>
+        <textarea name="description" rows="3" placeholder="Color, brand, stickers, or condition (finders: keep secret details out of this box)" required minlength="3"></textarea>
+      </label>
+
+      <div class="map-wrap">
+        <div class="map-header">
+          <span>Pin the location</span>
+          <button type="button" id="locate" class="btn-secondary">Use my location</button>
+        </div>
+        <div id="map" data-lenis-prevent></div>
+        <input type="hidden" name="lat" id="lat">
+        <input type="hidden" name="lng" id="lng">
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Location name</span>
+          <input name="location" id="location" placeholder="Tap the map or type, e.g. Central Library" required maxlength="200">
+        </label>
+        <label class="field">
+          <span>When did it happen?</span>
+          <input name="happened_at" type="datetime-local" required>
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Contact info</span>
+          <input name="contact" placeholder="Your email or phone" required>
+        </label>
+        <label class="field">
+          <span>Secret details (finders only)</span>
+          <input name="secret_details" placeholder="Hidden marks, lock screen, or contents">
+        </label>
+      </div>
+
+      <label class="field file-field">
+        <span>Photo (optional)</span>
+        <input name="image" type="file" accept="image/*">
+      </label>
+
+      <button type="submit" class="btn-submit">
+        <span>Submit report</span>
+        <span class="cta-arrow" aria-hidden="true">→</span>
+      </button>
+    </form>
+  </section>
+
+  <section id="reports" class="section-reports reveal">
+    <div class="reports-header">
+      <div class="section-head">
+        <span class="section-kicker">03 — Live Tracker</span>
+        <h2>My reports</h2>
+      </div>
+      <button type="button" id="refresh" class="btn-secondary">Check for updates</button>
+    </div>
+    <div id="list" class="reports-list"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">Ultimate Retriever</div>
+    <p>Dedicated Lost &amp; Found Detective • Smooth-scroll experience</p>
+    <a href="#top" class="back-top">Back to top ↑</a>
+  </div>
+</footer>
+
+<p id="msg" role="status" aria-live="polite"></p>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
