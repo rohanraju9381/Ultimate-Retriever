@@ -263,7 +263,7 @@ if (window.L) {
 // ---------- Vibrant Cursor Background Effects ----------
 const canvas = $("cursor-canvas");
 const ring = $("cursor-ring");
-if (canvas && !calm && matchMedia("(hover: hover)").matches) {
+if (canvas) {
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0, dpr = 1;
   const pointer = { x: -999, y: -999, tx: -999, ty: -999, active: false };
@@ -281,7 +281,7 @@ if (canvas && !calm && matchMedia("(hover: hover)").matches) {
   resize();
   window.addEventListener("resize", resize);
 
-  window.addEventListener("pointermove", e => {
+  const onMove = e => {
     const prevX = pointer.tx;
     const prevY = pointer.ty;
     pointer.tx = e.clientX;
@@ -293,20 +293,23 @@ if (canvas && !calm && matchMedia("(hover: hover)").matches) {
       ring?.classList.add("visible");
     }
     const speed = Math.hypot(pointer.tx - prevX, pointer.ty - prevY);
-    const count = Math.min(4, Math.max(1, Math.floor(speed / 10)));
+    const count = Math.min(5, Math.max(1, Math.floor(speed / 8)));
     for (let i = 0; i < count; i++) {
       particles.push({
-        x: pointer.tx + (Math.random() - 0.5) * 12,
-        y: pointer.ty + (Math.random() - 0.5) * 12,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: (Math.random() - 0.5) * 1.4 - 0.3,
-        size: 3 + Math.random() * 5,
-        alpha: 0.75,
+        x: pointer.tx + (Math.random() - 0.5) * 14,
+        y: pointer.ty + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: (Math.random() - 0.5) * 1.6 - 0.3,
+        size: 3.5 + Math.random() * 5.5,
+        alpha: 0.85,
         color: palette[(Math.random() * palette.length) | 0]
       });
     }
-    if (particles.length > 90) particles.splice(0, particles.length - 90);
-  });
+    if (particles.length > 100) particles.splice(0, particles.length - 100);
+  };
+
+  window.addEventListener("mousemove", onMove, { passive: true });
+  window.addEventListener("pointermove", onMove, { passive: true });
 
   document.addEventListener("mouseleave", () => {
     pointer.active = false;

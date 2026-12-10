@@ -919,6 +919,5 @@ article button:hover {
 @media (prefers-reduced-motion: reduce) {
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .orb, .marquee-track, .scroll-cue-dot { animation: none; }
-  .cursor-ring, #cursor-canvas { display: none; }
   * { transition-duration: 0.01ms !important; }
 }
